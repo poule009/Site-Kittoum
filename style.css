@@ -476,16 +476,17 @@ footer :focus-visible{outline-color:var(--sable)}
 #feuille .forme{gap:22px}
 #feuille .deux{grid-template-columns:1fr 1fr;gap:12px}
 #feuille .champ{gap:8px;font-size:16px;font-weight:600;color:var(--encre)}
-.saisie{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:60px;padding:0 18px;border-radius:999px;background:var(--blanc);border:2px solid var(--bleu);font-size:17px;font-weight:600;text-align:left;white-space:nowrap}
-.saisie>svg{width:22px;height:22px;flex:none;color:var(--bleu)}
+.saisie{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:60px;padding:0 18px;border-radius:16px;background:var(--blanc);border:1px solid #86868B;font-size:17px;font-weight:600;text-align:left;white-space:nowrap}
+.saisie>svg{width:22px;height:22px;flex:none;color:var(--doux)}
 .saisie.vide-s span,.saisie.vide-s output{color:var(--doux);font-weight:400}
-.saisie[aria-expanded=true]{background:var(--bleu);color:var(--blanc)}
-.saisie[aria-expanded=true]>svg,.saisie[aria-expanded=true] span{color:var(--blanc)}
+.saisie[aria-expanded=true]{border-color:var(--bleu);box-shadow:inset 0 0 0 1px var(--bleu)}
+.saisie[aria-expanded=true]>svg{color:var(--bleu)}
+.saisie[aria-expanded=true] span{color:var(--encre)}
 #feuille .saisie input{flex:1;width:100%;min-width:0;min-height:56px;border:0;padding:0;background:none;outline:0;font-weight:600}
 #feuille .saisie input::placeholder{color:var(--doux);font-weight:400}
 .saisie:focus-within{outline:3px solid var(--sable);outline-offset:2px}
 .compteur{padding:0 6px;justify-content:space-between}
-.compteur button{width:48px;height:48px;flex:none;border-radius:50%;background:var(--bleu);color:var(--blanc);display:grid;place-items:center}
+.compteur button{width:46px;height:46px;flex:none;border-radius:12px;background:var(--gris);color:var(--bleu);display:grid;place-items:center}
 .compteur svg{width:22px;height:22px}
 .calendrier{margin-top:-10px;padding:14px 10px;border-radius:24px;background:var(--gris)}
 .calendrier[hidden]{display:none}
@@ -515,6 +516,6 @@ footer :focus-visible{outline-color:var(--sable)}
 .demande .saisie input,.demande .saisie select{flex:1;width:100%;min-width:0;min-height:56px;border:0;border-radius:0;padding:0;background:none;outline:0;font-size:17px;font-weight:600;color:var(--encre)}
 .demande .saisie input::placeholder{color:var(--doux);font-weight:400}
 .liste-s select{appearance:none;-webkit-appearance:none}
-.liste-s::after{content:'';flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--bleu);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.demande .saisie b{color:var(--bleu)}
+.liste-s::after{content:'';flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--doux);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.demande .saisie b{color:var(--doux)}
 .liste-s:has(option:first-child:checked) select{color:var(--doux);font-weight:400}
