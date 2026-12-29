@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KitTOUM, louer et acheter à Dakar</title>
+<meta name="description" content="Locations de vacances, de quelques mois ou à l’année, maisons et terrains à vendre à Dakar, avec l’agence KitTOUM"> 
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="haut"><div class="large">
+  <a href="#accueil" class="marque"><img src="logo.svg" alt="KitTOUM, accueil" width="118" height="26"></a>
+  <nav class="menu" aria-label="Menu principal"></nav>
+  <a class="btn parler" href="#contact">Parler à l’agence</a>
+  <a class="rond appeler" href="tel:+221338000000" aria-label="Appeler l’agence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
+</div></header>
+<main id="vue" tabindex="-1"></main>
+<footer>
+  <section class="appel"><img src="img/dk-cote.webp" alt="La côte de Dakar vue du ciel" loading="lazy">
+   <div class="large"><h2>Vous n’avez pas trouvé</h2><p>Écrivez-nous le quartier et le budget que vous voulez</p>
+    <div><a class="btn" href="#contact">Écrire à l’agence</a><a class="btn contour" href="tel:+221338000000">33 800 00 00</a></div></div></section>
+  <div class="large bas">
+   <a class="p-marque" href="#accueil"><img src="logo-blanc.svg" alt="KitTOUM, accueil" width="137" height="30"></a>
+   <nav aria-label="Liens"><a href="#louer">Louer</a><a href="#acheter">Acheter</a><a href="#favoris">Favoris</a><a href="#contact">Contact</a></nav>
+   <p class="adresse">12, rue des Baobabs, Mermoz<br><a href="mailto:contact@kittoum.sn">contact@kittoum.sn</a></p>
+   <div class="mentions"><p>© 2026 KitTOUM, site de démonstration aux biens, prix et coordonnées fictifs</p>
+   <details><summary>Crédits photos et carte</summary>
+    <p>Carte © les contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+    <p>Photos de Dakar, Wikimedia Commons, recadrées. <a href="https://commons.wikimedia.org/wiki/File:Ngor_Bay_(5662409796).jpg" target="_blank" rel="noopener">baie de Ngor</a> et <a href="https://commons.wikimedia.org/wiki/File:Ngor_Beach.jpg" target="_blank" rel="noopener">plage de Ngor</a> par Jeff Attaway, <a href="https://commons.wikimedia.org/wiki/File:Dakar_Senegal_-_Looking_North_(5274051599).jpg" target="_blank" rel="noopener">côte de Dakar</a> par Jeff Attaway (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Mosque_of_the_Divinity,_Dakar.jpg" target="_blank" rel="noopener">Ouakam</a> par Issathiome (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Lac_rose_au_S%C3%A9n%C3%A9gal.jpg" target="_blank" rel="noopener">Lac Rose</a> par Abrahami (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Vue_de_la_c%C3%B4te_des_Almadies_a_Dakar.jpg" target="_blank" rel="noopener">Almadies</a> par Gromane (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>)</p>
+    <p>Immeubles et villas du Sénégal, Wikimedia Commons, recadrés. <a href="https://commons.wikimedia.org/wiki/File:Dakar_-_Immeuble_luxueux_(2).JPG" target="_blank" rel="noopener">immeuble de Mermoz</a>, <a href="https://commons.wikimedia.org/wiki/File:Dakar_-_Immeuble_luxueux.JPG" target="_blank" rel="noopener">immeuble blanc</a> et <a href="https://commons.wikimedia.org/wiki/File:Dakar_-_Immeuble.JPG" target="_blank" rel="noopener">immeuble à balcons</a> par HaguardDuNord (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), <a href="https://commons.wikimedia.org/wiki/File:DakarMermoz.JPG" target="_blank" rel="noopener">villa de Mermoz</a> par Ji-Elle (domaine public), <a href="https://commons.wikimedia.org/wiki/File:H%C3%B4tel_du_Parc_Exotique_du_S%C3%A9n%C3%A9gal.jpg" target="_blank" rel="noopener">villas avec piscine</a> par Lebou221 (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)</p>
+    <p>Photos provisoires des intérieurs et autres logements, Unsplash, par Grgur Vučkov, Julia, Avi Werde, Salvo Media, Prydumano Design, Bailey Alexander, Le Quan et Imagine Reality Studio</p>
+    <p>Visite 3D d’essai, panoramas <a href="https://polyhaven.com/hdris/indoor" target="_blank" rel="noopener">Poly Haven</a>, domaine public</p>
+   </details></div>
+  </div>
+</footer>
+<nav class="onglets" aria-label="Navigation"></nav>
+<dialog id="feuille" aria-labelledby="feuille-titre"></dialog>
+<dialog id="vision" aria-label="Photos"></dialog>
+<dialog id="tour" aria-label="Visite 3D"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+<script src="carte.js"></script>
+<script src="visite.js"></script>
+</body>
+</html>

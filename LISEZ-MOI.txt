@@ -1,0 +1,5 @@
+﻿Site KitTOUM
+
+Pour voir le site, double-cliquez sur index.html
+
+Avant la mise en ligne, remplacer les biens, les prix, les photos et le numéro, qui sont des exemples

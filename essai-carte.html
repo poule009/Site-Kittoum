@@ -1,0 +1,219 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Essai carte KitTOUM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css">
+<style>
+@font-face{font-family:Outfit;src:url(fonts/Outfit-Regular.ttf);font-weight:400}
+@font-face{font-family:Outfit;src:url(fonts/Outfit-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 17px/1.4 Outfit,Arial,sans-serif;background:#F5F5F7;color:#1D1D1F}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+svg{width:22px;height:22px;flex:none}
+main{max-width:1120px;margin:0 auto;padding:28px 16px}
+h1{font-size:28px;line-height:1.15;font-weight:600}
+.choix{display:flex;align-items:center;gap:10px;width:100%;max-width:360px;min-height:56px;padding:0 18px;margin:16px 0 12px;border-radius:999px;background:#163A8C;color:#fff;font-weight:600}
+.choix .n{margin-left:auto;display:flex;align-items:center;gap:4px}
+.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 12px;max-width:480px}
+.tuiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border-radius:18px;background:#fff;border:2px solid #163A8C;color:#163A8C;font-size:14px;font-weight:600;line-height:1.1;padding:6px 2px;box-shadow:0 3px 0 #163A8C}
+.tuiles svg{width:26px;height:26px}
+.tuiles [aria-pressed=true]{background:#163A8C;color:#fff;box-shadow:none;transform:translateY(3px)}
+.champ{display:flex;align-items:center;gap:12px;width:100%;max-width:480px;min-height:64px;margin:16px 0 12px;padding:6px 6px 6px 18px;border-radius:999px;background:#fff;border:2px solid #163A8C;text-align:left;font-weight:600}
+.champ>svg{color:#163A8C}
+.champ .go{margin-left:auto;width:48px;height:48px;border-radius:50%;background:#163A8C;color:#fff;display:grid;place-items:center}
+.voile{position:fixed;inset:0;z-index:20;background:rgba(10,26,70,.5);display:flex;align-items:flex-end;justify-content:center}
+.voile[hidden]{display:none}
+.feuille{width:100%;max-width:480px;max-height:80vh;overflow:auto;background:#fff;color:#1D1D1F;border-radius:28px 28px 0 0;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+.feuille button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 14px;border-radius:16px;border-bottom:1px solid #E8E8ED}
+.feuille button svg{color:#163A8C}
+.feuille button .n{margin-left:auto;display:flex;align-items:center;gap:6px;color:#626267}
+.feuille [aria-pressed=true]{background:#163A8C;color:#fff}
+.feuille [aria-pressed=true] svg,.feuille [aria-pressed=true] .n{color:#fff}
+.feuille{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:start}
+.feuille button{gap:8px;padding:0 12px;text-align:left}
+.feuille button[data-q=''],.feuille .sortir{grid-column:1/-1}
+.feuille .sortir{justify-content:center;border:0;font-weight:600;color:#163A8C}
+.cadre{position:relative;height:330px;border-radius:24px;overflow:hidden;background:#EBD6AC}
+#carte{position:absolute;inset:0}
+.source{font-size:11px;text-align:right;margin:4px 8px 0;color:#626267}.source a{color:inherit;margin-left:4px}
+.barre{display:flex;gap:8px;margin-top:6px}
+.barre button{min-height:48px;min-width:56px;border-radius:999px;background:#fff;color:#163A8C;border:1px solid #D2D2D7;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.barre .grand{margin-left:auto;padding:0 18px}
+.barre .fermer{display:none}
+.repere{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:999px;background:#fff;color:#163A8C;font:600 15px Outfit,Arial;box-shadow:0 4px 14px rgba(6,22,60,.35)}
+.repere svg{width:20px;height:20px}
+.repere[aria-pressed=true]{background:#163A8C;color:#fff;outline:2px solid #fff;z-index:2}
+.biens{display:grid;gap:10px;margin-top:14px}
+.fiche{background:#fff;border-radius:20px;padding:10px;box-shadow:0 6px 20px rgba(10,26,70,.12)}
+.bien{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;color:#1D1D1F;text-decoration:none}
+.lieu{display:flex;gap:8px;margin-top:10px}
+.lieu a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid #163A8C;color:#163A8C}
+.lieu a:first-child{background:#163A8C;color:#fff}
+.bien img{width:104px;height:104px;object-fit:cover;border-radius:12px}
+.bien .vide{width:104px;height:104px;border-radius:12px;background:#EBD6AC;color:#163A8C;display:grid;place-items:center}
+.bien .vide svg{width:40px;height:40px}
+.bien b{font-weight:600}
+.ligne{display:flex;align-items:center;gap:6px;color:#626267;font-size:15px}
+.ligne svg{color:#163A8C;width:19px;height:19px}
+.ligne span{display:flex;align-items:center;gap:4px;margin-right:8px}
+/* message deux doigts, avec un dessin pour comprendre sans lire */
+.maplibregl-cooperative-gesture-screen{z-index:9;flex-direction:column;gap:12px;font:600 18px Outfit,Arial;background:rgba(10,26,70,.7)}
+.maplibregl-cooperative-gesture-screen::before{content:"";width:86px;height:40px;background:radial-gradient(circle at 20px 20px,#fff 13px,rgba(255,255,255,.35) 14px 20px,transparent 21px),radial-gradient(circle at 66px 20px,#fff 13px,rgba(255,255,255,.35) 14px 20px,transparent 21px)}
+.plein-ecran{overflow:hidden}
+.plein-ecran .zone{position:fixed;inset:0;z-index:9;background:#F5F5F7;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.plein-ecran .cadre{flex:1;height:auto}
+.plein-ecran .barre .grand{display:none}
+.plein-ecran .barre .fermer{display:flex;margin-left:auto;padding:0 18px}
+.grille{display:grid;grid-template-columns:minmax(0,1fr)}
+.zone,.biens{min-width:0}
+.maplibregl-ctrl-attrib{font-size:10px;color:#1D1D1F}
+.maplibregl-ctrl-attrib a{color:#1D1D1F}
+.zone .biens{margin-top:10px;flex:none}
+.zone .biens:empty{display:none}
+@media(min-width:900px){
+ .grille{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+ .cadre{height:480px}.biens{margin-top:0}
+}
+</style></head><body><main>
+<h1>Où voulez-vous habiter</h1>
+<button type="button" class="choix" id="choix" aria-haspopup="dialog"></button>
+<div class="grille"><div class="zone">
+ <div class="cadre"><div id="carte"></div></div>
+ <p class="source">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>  <a href="https://openmaptiles.org">OpenMapTiles</a>  <a href="https://openfreemap.org">OpenFreeMap</a></p>
+ <div class="barre"><button type="button" id="moins" aria-label="Voir plus large"></button><button type="button" id="plus" aria-label="Voir de plus près"></button><button type="button" class="grand" id="grand"></button><button type="button" class="fermer" id="fermer"></button></div>
+</div><div class="biens" aria-live="polite"></div></div>
+<div class="voile" id="voile" hidden><div class="feuille" role="dialog" aria-modal="true" aria-label="Choisir un quartier"></div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+<script>
+const f=n=>n.toLocaleString('fr-FR')+' F';
+const pl=(n,m)=>n+' '+m+(n>1?'s':'');
+
+const trait=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={
+ lit:trait('<path d="M3 5v14M3 15h18M21 19v-6a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/>'),
+ bain:trait('<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM7 19l-1 2M17 19l1 2M6 12V5a2 2 0 0 1 4 0"/>'),
+ surface:trait('<path d="M5 10V5h5M5 5l5 5M19 14v5h-5M19 19l-5-5"/>'),
+ lieu:trait('<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2"/>'),
+ cour:trait('<path d="M3 5c2.500 3 5.500 4.500 9 4.500S18.500 8 21 5M5 8v12h14V8M12 20v-4"/>'),
+ auto:trait('<path d="M4 16v-4l2-6h12l2 6v4zM6 16v3M18 16v3"/>'),
+ eau:trait('<path d="M12 3s6 7 6 11.500a6 6 0 0 1-12 0C6 10 12 3 12 3z"/>'),
+ cle:trait('<circle cx="7" cy="12" r="4"/><path d="M11 12h10M18 12v4"/>'),
+ coeur:trait('<path d="M12 20S3.500 15 3.500 8.800A4.600 4.600 0 0 1 12 6.300a4.600 4.600 0 0 1 8.500 2.500C20.500 15 12 20 12 20z"/>'),
+ maison:trait('<path d="M3 10c3 1.500 6 0 9-5 3 5 6 6.500 9 5M5 11v9h14v-9"/>'),
+ etiquette:trait('<path d="M3 12V4h8l10 10-7 7z"/><circle cx="8" cy="9" r="1.3"/>'),
+ soleil:trait('<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>'),
+ mois:trait('<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>'),
+ terrain:trait('<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M11 4h2M11 20h2M4 11v2M20 11v2"/><circle cx="12" cy="12" r="2"/>'),
+ loupe:trait('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>'),
+ retour:trait('<path d="M15 5l-7 7 7 7"/>'),
+ croix:trait('<path d="M6 6l12 12M18 6L6 18"/>'),
+ ok:trait('<path d="M5 12.500l4.500 4.500L19 7.500"/>'),
+ bulle:trait('<path d="M4 20l1.500-4.500A8 8 0 1 1 8.500 18.500z"/>'),
+ mail:trait('<rect x="3" y="5.500" width="18" height="13" rx="3"/><path d="M4 8l8 5.500L20 8"/>'),
+ grille:trait('<rect x="4" y="4" width="6.500" height="6.500" rx="1.5"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.5"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.5"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.5"/>'),
+ heure:trait('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>'),
+ tel:trait('<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>')
+};
+
+/* genre : vacances | mois | vivre | maison | terrain */
+const GENRES={
+ vacances:{nom:'Quelques jours',choix:'Quelques jours (vacances)',long:'Pour quelques jours',icone:'soleil',route:'louer'},
+ mois:{nom:'Quelques mois',choix:'Quelques mois (meublé)',long:'Pour quelques mois',icone:'mois',route:'louer'},
+ vivre:{nom:'Un an ou plus',choix:'Un an ou plus (non meublé)',long:'Louer à l’année',icone:'cle',route:'louer'},
+ maison:{nom:'Maisons',choix:'Une maison ou un appartement',long:'Maisons à vendre',icone:'maison',route:'acheter'},
+ terrain:{nom:'Terrains',choix:'Un terrain à bâtir',long:'Terrains à vendre',icone:'terrain',route:'acheter'}
+};
+const PAPIERS={
+ 'Titre foncier':'Le terrain est immatriculé. C’est la propriété la plus sûre',
+ 'Bail':'L’État loue le terrain pour une longue durée. Il peut souvent devenir un titre foncier',
+ 'Délibération':'La commune attribue l’usage du terrain. Ce n’est pas encore un titre de propriété'
+};
+const maison=(id,genre,nom,quartier,prix,ch,sdb,surface,photos,atouts,texte)=>({id,genre,nom,quartier,prix,ch,sdb,surface,photos,atouts,texte});
+const BIENS=[
+ maison('couchant','vacances','Villa du Couchant','Yoff',85000,4,3,260,['villa','salon','chambre'],['cour','auto','eau'],'Piscine à débordement et terrasse face au soir'),
+ maison('jardin','vacances','Maison du Jardin','Ngor',120000,4,3,280,['sn-villa-piscine','jardin','loft','chambre'],['cour','auto','eau'],'De plain-pied, avec pelouse et grande terrasse'),
+ maison('sable','mois','Loft Sable','Point E',500000,2,1,95,['sn-immeuble-balcons','loft','cuisine'],['auto','eau','cle'],'Grand séjour clair ouvert par une baie vitrée'),
+ maison('calme','mois','Studio Calme','Ouakam',220000,1,1,32,['chambre','loft'],['eau','cle'],'Studio meublé, vous arrivez avec votre valise'),
+ maison('clair','vivre','Appartement Clair','Mermoz',350000,2,1,82,['sn-mermoz-immeuble','salon','chambre'],['eau','cle'],'Lumineux, avec du parquet et de grandes fenêtres'),
+ maison('ilot','vivre','L’Îlot','Fann',450000,3,2,115,['sn-immeuble-blanc','cuisine','loft'],['auto','eau','cle'],'Cuisine ouverte avec un grand îlot pour les repas en famille'),
+ maison('blanche','maison','Villa Blanche','Almadies',350000000,5,4,420,['blanche','sejour','cuisine','chambre'],['cour','auto','eau'],'Grande villa claire avec piscine et terrasse couverte'),
+ maison('ardoise','maison','Résidence Ardoise','Sacré-Cœur',95000000,3,2,130,['sn-mermoz-villa','sejour','cuisine','chambre'],['auto','eau','cle'],'Appartement contemporain ouvert sur la verdure'),
+ {id:'diam',genre:'terrain',nom:'Terrain d’angle',quartier:'Diamniadio',prix:18000000,surface:300,cotes:[15,20],papier:'Titre foncier',texte:'Deux façades sur rue, terrain plat'},
+ {id:'massar',genre:'terrain',nom:'Parcelle à bâtir',quartier:'Keur Massar',prix:7500000,surface:150,cotes:[10,15],papier:'Délibération',texte:'Dans un quartier déjà habité'},
+ {id:'lac',genre:'terrain',nom:'Grand terrain',quartier:'Lac Rose',prix:12000000,surface:500,cotes:[20,25],papier:'Bail',texte:'De l’espace pour une maison et un jardin'}
+];
+const tarif=b=>f(b.prix)+(b.genre==='vacances'?' la nuit':b.genre==='mois'||b.genre==='vivre'?' par mois':'');
+const geste=b=>b.genre==='vacances'?'Réserver':'Prendre rendez-vous';
+const QUARTIERS=route=>[...new Set(BIENS.filter(b=>!route||GENRES[b.genre].route===route).map(b=>b.quartier))].sort();
+const POS={'Almadies':[-17.5180,14.7440],'Ngor':[-17.5124,14.7471],'Yoff':[-17.4700,14.7580],'Ouakam':[-17.4900,14.7240],'Mermoz':[-17.4745,14.7085],'Fann':[-17.4660,14.6925],'Point E':[-17.4585,14.6965],'Sacré-Cœur':[-17.4640,14.7170],'Keur Massar':[-17.3110,14.7810],'Diamniadio':[-17.1850,14.7200],'Lac Rose':[-17.2340,14.8380]};
+const LOIN=['Keur Massar','Diamniadio','Lac Rose'];
+const Q=QUARTIERS().sort((a,z)=>LOIN.includes(a)-LOIN.includes(z));
+let choisi='';
+const carte=new maplibregl.Map({container:'carte',style:'https://tiles.openfreemap.org/styles/positron',center:[-17.475,14.723],zoom:11,cooperativeGestures:true,dragRotate:false,pitchWithRotate:false,attributionControl:false,
+ locale:{'CooperativeGesturesHandler.MobileHelpText':'Utilisez deux doigts','CooperativeGesturesHandler.WindowsHelpText':'Gardez Ctrl enfoncé et tournez la molette','CooperativeGesturesHandler.MacHelpText':'Gardez ⌘ enfoncé et tournez la molette'}});
+carte.touchZoomRotate.disableRotation();
+/* on garde les couleurs du site sur la vraie carte */
+carte.on('style.load',()=>{for(const l of carte.getStyle().layers){const id=l.id,t=l.type,p=(k,v)=>carte.setPaintProperty(id,k,v);
+ if(t==='background')p('background-color','#EBD6AC');
+ else if(t==='fill'&&/water/.test(id))p('fill-color','#12327A');
+ else if(t==='fill'){p('fill-color',/building/.test(id)?'#E0C78F':'#E6CE9C')}
+ else if(t==='line'&&/water/.test(id))p('line-color','#12327A');
+ else if(t==='line'&&/highway|road|tunnel|bridge/.test(id))p('line-color','#FFFFFF');
+ else if(t==='symbol'){const eau=/water/.test(id);try{p('text-color',eau?'#C9D4F2':'#4A3F28');p('text-halo-color',eau?'#12327A':'#F3E6C6')}catch(e){}}
+}});
+const tout=()=>{const b=new maplibregl.LngLatBounds();Q.filter(q=>!LOIN.includes(q)).forEach(q=>b.extend(POS[q]));carte.fitBounds(b,{padding:{top:40,bottom:40,left:44,right:44},duration:600})};
+/* les repères trop proches sont réunis en un seul, avec le total */
+const reperes={};let groupes=[];
+const nb=q=>BIENS.filter(b=>b.quartier===q).length;
+function placer(){
+ groupes.forEach(m=>m.remove());groupes=[];for(const k in reperes)delete reperes[k];
+ const tas=[];
+ for(const q of Q){const pt=carte.project(POS[q]);const g=tas.find(g=>Math.hypot(g.pt.x-pt.x,g.pt.y-pt.y)<58);
+  g?g.q.push(q):tas.push({pt,q:[q]})}
+ for(const g of tas){const e=document.createElement('button');e.type='button';e.className='repere';const n=g.q.reduce((s,q)=>s+nb(q),0);
+  e.innerHTML=I.maison+n;e.setAttribute('aria-label',g.q.join(', ')+', '+n+(n>1?' biens':' bien'));
+  e.setAttribute('aria-pressed',g.q.includes(choisi));
+  const centre=[0,1].map(i=>g.q.reduce((s,q)=>s+POS[q][i],0)/g.q.length);
+  e.onclick=()=>g.q.length===1?aller(g.q[0]):carte.flyTo({center:centre,zoom:carte.getZoom()+1.6,duration:700});
+  groupes.push(new maplibregl.Marker({element:e}).setLngLat(centre).addTo(carte));g.q.forEach(q=>reperes[q]=e)}
+}
+carte.on('moveend',placer);
+const feuille=document.querySelector('.feuille'),voile=document.getElementById('voile'),choix=document.getElementById('choix');
+const fleche=trait('<path d="M6 9l6 6 6-6"/>');
+const fermerChoix=()=>{voile.hidden=true;choix.focus()};
+const F=new URLSearchParams(location.search).get('f')||'a';
+const VUS=['Almadies','Ngor','Yoff'];
+const reglages=trait('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>');
+const tuiles=document.createElement('div');tuiles.className='tuiles';tuiles.setAttribute('role','group');tuiles.setAttribute('aria-label','Quartier');
+if(F==='a'){choix.hidden=true;choix.style.display='none';choix.after(tuiles);tuiles.onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.q===undefined?choix.onclick():aller(b.dataset.q===choisi?'':b.dataset.q)}}
+else choix.className='champ';
+function montrer(q){
+ if(F==='b'){choix.innerHTML=`${q?I.lieu:I.loupe}${q||'Choisir un quartier'}<span class="go">${reglages}</span>`;return}
+ const autre=q&&!VUS.includes(q);
+ tuiles.innerHTML=VUS.map(x=>`<button type="button" data-q="${x}" aria-pressed="${x===q}">${I.lieu}${x}</button>`).join('')+`<button type="button" aria-haspopup="dialog" aria-pressed="${!!autre}">${autre?I.lieu+q:I.grille+'Autres'}</button>`;
+}
+choix.onclick=()=>{voile.hidden=false;feuille.innerHTML=['',...Q].map(q=>`<button type="button" data-q="${q}" aria-pressed="${q===choisi}">${q?I.lieu:I.grille}${q||'Partout'}<span class="n">${I.maison}${q?nb(q):BIENS.length}</span></button>`).join('')+`<button type="button" class="sortir">${I.croix}Fermer</button>`;feuille.querySelector('[aria-pressed=true]').focus()};
+feuille.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!b.classList.contains('sortir'))aller(b.dataset.q);fermerChoix()};
+voile.onclick=e=>{if(e.target===voile)fermerChoix()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!voile.hidden)fermerChoix()});
+const ic=(i,t)=>`<span>${i}${t}</span>`;
+const oeil=trait('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>');
+function liste(){
+ document.querySelector('.biens').innerHTML=(choisi?BIENS.filter(b=>b.quartier===choisi):[]).map(b=>{const v=b.genre==='maison'||b.genre==='terrain';
+  return `<article class="fiche"><a class="bien" href="index.html#bien-${b.id}">${b.genre==='terrain'?`<span class="vide">${I.terrain}</span>`:`<img src="img/${b.photos[0]}.webp" alt="">`}<span><span class="ligne">${ic(v?I.etiquette:I.cle,v?'À vendre':'À louer')}</span><b>${b.nom}</b><br><b>${tarif(b)}</b><span class="ligne">${b.genre==='terrain'?ic(I.surface,b.surface+' m²'):ic(I.lit,b.ch)+ic(I.bain,b.sdb)+ic(I.surface,b.surface+' m²')}</span></span></a><div class="lieu"><a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${POS[b.quartier][1]},${POS[b.quartier][0]}">${oeil}Voir la rue</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${POS[b.quartier][1]},${POS[b.quartier][0]}">${I.lieu}Google Maps</a></div></article>`}).join('');
+}
+function aller(q){
+ choisi=q;
+ montrer(q);
+ placer();
+ q?carte.flyTo({center:POS[q],zoom:14,duration:900}):tout();
+ liste();
+}
+const $=i=>document.getElementById(i);
+$('moins').innerHTML=trait('<path d="M5 12h14"/>');$('plus').innerHTML=trait('<path d="M12 5v14M5 12h14"/>');
+$('grand').innerHTML=trait('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>')+'Agrandir';$('fermer').innerHTML=I.croix+'Fermer';
+$('moins').onclick=()=>carte.zoomOut();$('plus').onclick=()=>carte.zoomIn();
+const plein=oui=>{document.body.classList.toggle('plein-ecran',oui);const liste_=document.querySelector('.biens');oui?document.querySelector('.zone').insertBefore(liste_,document.querySelector('.barre')):document.querySelector('.grille').appendChild(liste_);oui?carte.cooperativeGestures.disable():carte.cooperativeGestures.enable();setTimeout(()=>{carte.resize();choisi?carte.jumpTo({center:POS[choisi]}):tout()},60)};
+$('grand').onclick=()=>plein(true);$('fermer').onclick=()=>plein(false);
+carte.on('load',()=>{aller('');placer()});
+window.essai={carte,aller,plein,reperes};
+</script></body></html>
