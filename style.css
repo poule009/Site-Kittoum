@@ -471,3 +471,50 @@ footer :focus-visible{outline-color:var(--sable)}
 }
 /* vue carte au téléphone, le bouton reste au-dessus de la carte sans la couvrir */
 @media(max-width:959.98px){.liste.sur-carte{display:flex;flex-direction:column}.sur-carte .resultats{order:2}.sur-carte .bouton-carte{order:1;position:static;transform:none;align-self:center;margin:4px 0 14px;scroll-margin-top:72px}}
+
+/* formulaire de réservation */
+#feuille .forme{gap:22px}
+#feuille .deux{grid-template-columns:1fr 1fr;gap:12px}
+#feuille .champ{gap:8px;font-size:16px;font-weight:600;color:var(--encre)}
+.saisie{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:60px;padding:0 18px;border-radius:999px;background:var(--blanc);border:2px solid var(--bleu);font-size:17px;font-weight:600;text-align:left;white-space:nowrap}
+.saisie>svg{width:22px;height:22px;flex:none;color:var(--bleu)}
+.saisie.vide-s span,.saisie.vide-s output{color:var(--doux);font-weight:400}
+.saisie[aria-expanded=true]{background:var(--bleu);color:var(--blanc)}
+.saisie[aria-expanded=true]>svg,.saisie[aria-expanded=true] span{color:var(--blanc)}
+#feuille .saisie input{flex:1;width:100%;min-width:0;min-height:56px;border:0;padding:0;background:none;outline:0;font-weight:600}
+#feuille .saisie input::placeholder{color:var(--doux);font-weight:400}
+.saisie:focus-within{outline:3px solid var(--sable);outline-offset:2px}
+.compteur{padding:0 6px;justify-content:space-between}
+.compteur button{width:48px;height:48px;flex:none;border-radius:50%;background:var(--bleu);color:var(--blanc);display:grid;place-items:center}
+.compteur svg{width:22px;height:22px}
+.calendrier{margin-top:-10px;padding:14px 10px;border-radius:24px;background:var(--gris)}
+.calendrier[hidden]{display:none}
+.cal-aide{text-align:center;font-weight:600}
+.cal-tete{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.cal-tete b{text-transform:capitalize;font-weight:600}
+.cal-tete button{width:44px;height:44px;border-radius:50%;background:var(--blanc);color:var(--bleu);display:grid;place-items:center}
+.cal-tete button[data-mois="1"] svg{transform:scaleX(-1)}
+.cal-tete svg{width:20px;height:20px}
+.cal-tete button:disabled{opacity:.3}
+.cal-jours{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-jours i{font-style:normal;font-size:13px;color:var(--doux)}
+.cal-jours button{min-height:44px;border-radius:999px;background:var(--blanc);font-weight:600}
+.cal-jours button:disabled{background:none;color:var(--trait);font-weight:400}
+.cal-jours button.entre{background:var(--sable)}
+.cal-jours button[aria-pressed=true]{background:var(--bleu);color:var(--blanc)}
+
+#feuille .deux .date{padding:0 16px;gap:12px;min-height:66px}
+.date .txt{display:grid;line-height:1.25}
+.date b{font-size:17px;font-weight:600}
+.date .txt span{font-size:15px}
+.date .txt span:empty{display:none}
+.cal-aide{font-size:20px;line-height:1.25;color:var(--bleu);padding:4px 6px}
+
+/* champs de la page contact */
+.demande .champ{gap:8px;margin-top:22px;font-size:16px;font-weight:600;color:var(--encre)}
+.demande .saisie input,.demande .saisie select{flex:1;width:100%;min-width:0;min-height:56px;border:0;border-radius:0;padding:0;background:none;outline:0;font-size:17px;font-weight:600;color:var(--encre)}
+.demande .saisie input::placeholder{color:var(--doux);font-weight:400}
+.liste-s select{appearance:none;-webkit-appearance:none}
+.liste-s::after{content:'';flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--bleu);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.demande .saisie b{color:var(--bleu)}
+.liste-s:has(option:first-child:checked) select{color:var(--doux);font-weight:400}

@@ -5,6 +5,9 @@ const pl=(n,m)=>n+' '+m+(n>1?'s':'');
 
 const trait=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I={
+ entrer:trait('<path d="M14 4h5v16h-5"/><path d="M4 12h10M10 8l4 4-4 4"/>'),
+ sortir:trait('<path d="M10 4H5v16h5"/><path d="M10 12h10M16 8l4 4-4 4"/>'),
+ personne:trait('<circle cx="12" cy="8" r="3.500"/><path d="M5 20c1-4 4-5.500 7-5.500s6 1.500 7 5.500"/>'),
  lit:trait('<path d="M3 5v14M3 15h18M21 19v-6a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/>'),
  bain:trait('<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM7 19l-1 2M17 19l1 2M6 12V5a2 2 0 0 1 4 0"/>'),
  surface:trait('<path d="M5 10V5h5M5 5l5 5M19 14v5h-5M19 19l-5-5"/>'),
@@ -269,27 +272,43 @@ function demander(b){
  let choix={jour:'',moment:''};
  const tete=t=>`<div class="entete"><h2 id="feuille-titre">${t}</h2><button type="button" class="fermer" aria-label="Fermer">${I.croix}</button></div>`;
  feuille.innerHTML=`${tete(titre)}<p class="doux">${b.nom}, ${b.quartier}</p><div class="forme" style="margin-top:16px">
- ${vac?`<div class="deux"><label class="champ">Arrivée<input type="date" id="arrivee" min="${iso(new Date())}"></label><label class="champ">Départ<input type="date" id="depart" min="${jours[0]}"></label></div>
-  <label class="champ">Voyageurs<select id="gens">${[1,2,3,4,5,6,7,8].map(n=>`<option${n===2?' selected':''}>${n}</option>`).join('')}</select></label><p class="total" id="total" role="status"><span>Total</span><b>Selon vos dates</b></p>`
+ ${vac?`<div class="deux">${[['arrivee','Arrivée',I.entrer],['depart','Départ',I.sortir]].map(([k,t,ic])=>`<button type="button" class="saisie date vide-s" data-date="${k}" aria-expanded="false">${ic}<span class="txt"><b>${t}</b><span id="v-${k}"></span></span></button>`).join('')}</div>
+  <div class="calendrier" id="calendrier" hidden></div>
+  <div class="champ"><span id="t-gens">Voyageurs</span><div class="saisie compteur vide-s" role="group" aria-labelledby="t-gens"><button type="button" data-gens="-1" aria-label="Une personne de moins">${I.moins}</button><output id="v-gens">Combien de personnes</output><button type="button" data-gens="1" aria-label="Une personne de plus">${I.plus}</button></div></div>
+  <p class="total" id="total" role="status"><span>Total</span><b>Selon vos dates</b></p>`
  :`<fieldset><legend>Quel jour</legend><div class="puces">${jours.map(j=>`<button type="button" data-jour="${j}" aria-pressed="false">${new Date(j+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})}</button>`).join('')}</div></fieldset>
   <fieldset><legend>Quel moment</legend><div class="puces">${['Matin','Après-midi'].map(m=>`<button type="button" data-moment="${m}" aria-pressed="false">${m}</button>`).join('')}</div></fieldset>`}
- <label class="champ">Votre prénom<input id="prenom" autocomplete="given-name"></label>
+ <label class="champ">Votre prénom<span class="saisie">${I.personne}<input id="prenom" autocomplete="given-name" placeholder="Par exemple Awa"></span></label>
  <p class="erreur" role="alert" hidden></p><button type="button" class="btn plein" id="suite">Préparer mon message</button></div>`;
- const nuits=()=>{const a=$('#arrivee',feuille).value,d=$('#depart',feuille).value;return a&&d&&a>=iso(new Date())?Math.round((new Date(d)-new Date(a))/864e5):0};
- feuille.onchange=e=>{if(!vac)return;
-  if(e.target.id==='arrivee'&&e.target.value){$('#depart',feuille).min=iso(new Date(new Date(e.target.value+'T12:00').getTime()+864e5))}
-  const n=nuits();$('#total',feuille).innerHTML=n>0?`<span>${pl(n,'nuit')}</span><b>${f(n*b.prix)}</b>`:'<span>Total</span><b>Selon vos dates</b>'};
+ const dates={arrivee:'',depart:''};let gens=0,cible='',mois;
+ const nuits=()=>dates.arrivee&&dates.depart?Math.round((new Date(dates.depart)-new Date(dates.arrivee))/864e5):0;
+ const dateCourte=s=>new Date(s+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+ const debut=()=>cible==='depart'&&dates.arrivee?iso(new Date(new Date(dates.arrivee+'T12:00').getTime()+864e5)):iso(new Date());
+ const calendrier=()=>{
+  const c=$('#calendrier',feuille);c.hidden=!cible;
+  $$('[data-date]',feuille).forEach(o=>{const k=o.dataset.date;o.setAttribute('aria-expanded',k===cible);o.classList.toggle('vide-s',!dates[k]);$('#v-'+k,feuille).textContent=dates[k]?dateCourte(dates[k]):''});
+  const n=nuits();$('#total',feuille).innerHTML=n>0?`<span>${pl(n,'nuit')}</span><b>${f(n*b.prix)}</b>`:'<span>Total</span><b>Selon vos dates</b>';
+  if(!cible)return;
+  const an=mois.getFullYear(),m=mois.getMonth(),vide=(new Date(an,m,1).getDay()+6)%7,der=new Date(an,m+1,0).getDate(),min=debut();
+  c.innerHTML=`<p class="cal-aide">Quel jour allez-vous ${cible==='arrivee'?'arriver':'partir'} ?</p><div class="cal-tete"><button type="button" data-mois="-1" aria-label="Mois précédent"${iso(new Date(an,m,1))<=iso(new Date())?' disabled':''}>${I.retour}</button><b>${mois.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</b><button type="button" data-mois="1" aria-label="Mois suivant">${I.retour}</button></div>
+  <div class="cal-jours">${['L','M','M','J','V','S','D'].map(x=>`<i aria-hidden="true">${x}</i>`).join('')}${'<span></span>'.repeat(vide)}${[...Array(der)].map((_,i)=>{const j=iso(new Date(an,m,i+1));return `<button type="button" data-j="${j}" aria-label="${jour(j)}"${j<min?' disabled':''} aria-pressed="${j===dates.arrivee||j===dates.depart}" class="${dates.depart&&j>dates.arrivee&&j<dates.depart?'entre':''}">${i+1}</button>`}).join('')}</div>`;
+ };
  feuille.onclick=e=>{
   if(e.target===feuille||e.target.closest('.fermer'))return feuille.close();
   const x=e.target.closest('button');if(!x)return;
+  $('.erreur',feuille).hidden=true;
+  if(x.dataset.date){cible=cible===x.dataset.date?'':x.dataset.date;const d=new Date((dates[cible]||dates.arrivee||iso(new Date()))+'T12:00');mois=new Date(d.getFullYear(),d.getMonth(),1);calendrier();if(cible)$('#calendrier',feuille).scrollIntoView({block:'nearest'});return}
+  if(x.dataset.mois){mois=new Date(mois.getFullYear(),mois.getMonth()+ +x.dataset.mois,1);calendrier();$(`[data-mois="${x.dataset.mois}"]`,feuille).focus();return}
+  if(x.dataset.j){dates[cible]=x.dataset.j;if(cible==='arrivee'){if(dates.depart<=dates.arrivee)dates.depart='';cible=dates.depart?'':'depart'}else cible=dates.arrivee?'':'arrivee';calendrier();$(`[data-date="${cible||'depart'}"]`,feuille).focus({preventScroll:true});return}
+  if(x.dataset.gens){gens=Math.min(8,Math.max(1,gens+ +x.dataset.gens));$('#v-gens',feuille).textContent=pl(gens,'personne');$('.compteur',feuille).classList.remove('vide-s');return}
   for(const k of ['jour','moment'])if(x.dataset[k]){choix[k]=x.dataset[k];$$(`[data-${k}]`,feuille).forEach(o=>o.setAttribute('aria-pressed',o===x))}
   if(x.dataset.jour){const sam=new Date(x.dataset.jour+'T12:00').getDay()===6,am=$('[data-moment="Après-midi"]',feuille);am.hidden=sam;if(sam&&choix.moment==='Après-midi'){choix.moment='';am.setAttribute('aria-pressed','false')}}
   if(x.id!=='suite')return;
-  const err=$('.erreur',feuille),manque=vac?(nuits()>0?'':'Indiquez une arrivée puis un départ plus tard'):(!choix.jour?'Choisissez un jour':!choix.moment?'Choisissez un moment':'');
+  const err=$('.erreur',feuille),manque=vac?(!nuits()?'Choisissez le jour d’arrivée et le jour de départ':!gens?'Indiquez combien de personnes':''):(!choix.jour?'Choisissez un jour':!choix.moment?'Choisissez un moment':'');
   if(manque){err.textContent=manque;err.hidden=false;return}
   const nom=$('#prenom',feuille).value.trim().replace(/[<>&]/g,'');
   const msg=`Bonjour KitTOUM${nom?', je suis '+nom:''}\n`+(vac
-   ?`Je voudrais réserver ce bien, ${b.nom} à ${b.quartier}, du ${jour($('#arrivee',feuille).value)} au ${jour($('#depart',feuille).value)}, pour ${pl(+$('#gens',feuille).value,'personne')}\nTotal affiché ${f(nuits()*b.prix)}`
+   ?`Je voudrais réserver ce bien, ${b.nom} à ${b.quartier}, du ${jour(dates.arrivee)} au ${jour(dates.depart)}, pour ${pl(gens,'personne')}\nTotal affiché ${f(nuits()*b.prix)}`
    :`Je voudrais voir ce bien, ${b.nom} à ${b.quartier}, ${jour(choix.jour)}, ${{Matin:'le matin','Après-midi':'l’après-midi'}[choix.moment]}\nPrix affiché ${tarif(b)}`);
   feuille.innerHTML=`${tete('Votre message est prêt')}<p class="message">${msg}</p><div class="forme" style="margin-top:16px">
    <a class="btn plein" target="_blank" rel="noopener" href="https://wa.me/${NUMERO}?text=${encodeURIComponent(msg)}">Envoyer sur WhatsApp</a>
@@ -326,9 +345,9 @@ function contact(v){
    <a href="mailto:contact@kittoum.sn">${I.mail}<b>E-mail</b><span>contact@kittoum.sn</span></a>
   </div>
   <form class="demande" onsubmit="return false"><h2>Dites-nous ce que vous cherchez</h2>
-   <div class="deux"><label class="champ">Je cherche<select id="d-quoi"><option>à louer pour quelques jours</option><option>à louer pour quelques mois</option><option>à louer à l’année</option><option>à acheter une maison</option><option>à acheter un terrain</option></select></label>
-   <label class="champ">Quartier<select id="d-ou"><option>Peu importe</option>${QUARTIERS().map(q=>`<option>${q}</option>`).join('')}</select></label></div>
-   <label class="champ">Votre budget en francs CFA<input id="d-budget" inputmode="numeric" placeholder="Par exemple 300 000"></label>
+   <label class="champ">Je cherche<span class="saisie liste-s">${I.loupe}<select id="d-quoi"><option value="un bien">Louer ou acheter</option><option value="à louer pour quelques jours">Louer quelques jours</option><option value="à louer pour quelques mois">Louer quelques mois</option><option value="à louer à l’année">Louer à l’année</option><option value="à acheter une maison">Acheter une maison</option><option value="à acheter un terrain">Acheter un terrain</option></select></span></label>
+   <label class="champ">Quartier<span class="saisie liste-s">${I.lieu}<select id="d-ou"><option value="Peu importe">Choisir un quartier</option><option>Peu importe</option>${QUARTIERS().map(q=>`<option>${q}</option>`).join('')}</select></span></label>
+   <label class="champ">Votre budget en francs CFA<span class="saisie">${I.etiquette}<input id="d-budget" inputmode="numeric" placeholder="Par exemple 300 000"><b>F</b></span></label>
    <p class="message" id="apercu"></p>
    <a class="btn" id="envoyer" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
   </form>
